@@ -160,8 +160,8 @@ En cada ciclo, `main.c` lee los sensores, evalúa el riesgo, actualiza los actua
 | Umbral de humo | 1,4 × *baseline* | [config.h](main/config.h) |
 | Índice de Angström | Peligro por debajo de 2,5; improbable por encima de 4,0 | [parametros.h](main/parametros.h) |
 | Regla de los 30 | T > 30 °C y HR < 30 % | [config.h](main/config.h) |
-| Espera para avisar de una bajada | 60 s | [parametros.h](main/parametros.h) |
-| Cierre del modo configuración | 180 s sin uso | [parametros.h](main/parametros.h) |
+| Espera para avisar de una bajada | Más de 60 s por debajo del último nivel notificado| [parametros.h](main/parametros.h) |
+| Cierre del modo configuración | Más de 180 s de inactividad si la configuración es válida | [parametros.h](main/parametros.h) |
 | MQTT | `eu.thingsboard.cloud`, QoS 1, *keepalive* de 60 s | [config.h](main/config.h), [thingsboard.c](main/thingsboard.c) |
 | Particiones OTA | `ota_0`, `ota_1` (1920 KiB cada una) | [partitions.csv](partitions.csv) |
 
@@ -200,11 +200,14 @@ C = 0{,}20 \cdot S_{\mathrm{clima}} + 0{,}40 \cdot S_{\mathrm{humo}} + 0{,}40 \c
 | 0,40 | SOSPECHA | Solo el humo o solo la llama | Azul | No |
 | ≥ 0,60 | FUEGO CONFIRMADO | Dos o más señales | Rojo | Sí |
 
+En la implementación se utilizan los umbrales de 0,19 0,39 y 0,59 para evitar errores de clasificación derivados de la precisión de las operaciones en coma flotante. Estos umbrales no modifican los niveles de confianza definidos en el anteproyecto.
+
 **Normalización.** Las lecturas también se envían a ThingsBoard en una escala de 0 a 1, que no interviene en el nivel de alerta:
 
 ```math
 T_n = \frac{T + 40}{120} \qquad H_n = \frac{H}{100} \qquad G_n = \frac{\mathrm{lectura} - \mathrm{baseline}}{4095 - \mathrm{baseline}}
 ```
+Los valores normalizados se limitan al intervalo comprendido entre 0 y 1. Esta normalización se utiliza únicamente para la representación de los datos en ThingsBoard y no interviene en la clasificación del nivel de alerta.
 
 ## 6. Diseño electrónico y conexiones
 
@@ -325,6 +328,9 @@ Los parámetros se cambian por Bluetooth LE desde una app como nRF Connect. El m
 
 Las claves son `nombre`, `wifi_ssid`, `wifi_pass`, `tb_mqtt_uri`, `tb_http_url`, `tb_token`, `regla30_temp`, `regla30_hum`, `factor_humo`, `muestreo_seguro_ms` y `envio_seguro_s`. Los cambios persisten en NVS, y la contraseña y el token nunca se muestran al leer la configuración.
 
+El modo configuración Bluetooth es independiente del modo de funcionamiento normal. Durante este modo se suspende temporalmente la lectura de los sensores y la detección de incendios. Una vez modificados los parámetros, el nodo se reinicia y comienza su funcionamiento normal con la configuración almacenada en NVS.
+Si la configuración es válida y transcurren más de 180 segundos sin actividad Bluetooth, el nodo se reinicia automáticamente. Durante el funcionamiento normal, Bluetooth permanece desactivado para reducir el consumo energético y liberar memoria.
+
 ### 8.2. Plataforma IoT: paneles y reglas
 
 **RELLENAR:** captura del panel de ThingsBoard
@@ -341,7 +347,9 @@ El nodo publica sus datos en ThingsBoard Cloud por MQTT y el panel los muestra. 
 
 ### 8.3. Telegram
 
-El bot envía un mensaje cada vez que cambia el nivel de alerta. El nodo marca el cambio con `aviso: 1` y ThingsBoard envía el mensaje. Las subidas de nivel se avisan al momento; las bajadas, cuando el nivel se mantiene 60 s, para no repetir mensajes si oscila. Sin conexión, el aviso se reintenta en cada ciclo mientras siga la alerta.
+El bot de Telegram envía avisos automáticamente a través de la cadena de reglas de ThingsBoard. Cuando corresponde generar un aviso, el nodo incluye el campo aviso:1 en la telemetría.
+Las subidas respecto al último nivel notificado se avisan inmediatamente cuando existe conexión MQTT. Las bajadas se notifican cuando el nivel de alerta permanece por debajo del último novel notificado durante más de 60 segundos, evitando mensajes repetidos ante oscilaciones del riesgo.
+Esta temporización afecta únicamente al envío de avisos y no retrasa la actualización del novel de alerta ni la actuación del LED y el zumbador.
 
 **RELLENAR:** captura de un aviso en Telegram
 
@@ -402,6 +410,7 @@ El calefactor del MQ-135 consume hasta 950 mW según su [hoja de datos](https://
 | Sin búfer de lecturas | La telemetría de un corte de conexión se pierde; solo se reintenta el aviso pendiente | Guardar las lecturas con marca de tiempo y enviarlas al reconectar |
 | Consumo y autonomía no documentados | No se puede dimensionar una batería ni un panel solar | Medir la corriente en cada nivel y valorar un sensor de gas de menor consumo |
 | MQTT sin TLS, Bluetooth sin emparejamiento y credenciales en `config.h` | Quien acceda a la red, al Bluetooth o al repositorio puede leer los datos o cambiar la configuración | Usar `mqtts://`, exigir un PIN en Bluetooth y sacar las credenciales del repositorio |
+| Configuración Bluetooth excluyente | Durante la configuración se suspende temporalmente la monitorización de incendios. | Permitir la configuración de parámetros mediante una tarea concurrente, manteniendo activa la detección. |
 
 ## 10. Coste y dedicación reales
 
