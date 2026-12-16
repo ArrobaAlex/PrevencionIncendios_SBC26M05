@@ -44,7 +44,7 @@ El material procede del taller de la asignatura y los enlaces llevan a equivalen
 
 ### 5.1. Diagrama de definición de bloques (BDD)
 
-![Diagrama de definición de bloques (BDD) del nodo CIM41-M05](https://github.com/user-attachments/assets/f24460f6-7786-416f-996d-305080307a76)
+![Diagrama de definición de bloques (BDD) del nodo CIM41-M05](https://github.com/user-attachments/assets/48bf7578-637a-4636-b30e-06398967e3e6)
 
 
 El sistema se compone de uno o más nodos de detección. El prototipo incluye uno, formado por un ESP32 con su firmware, tres sensores y dos actuadores.
