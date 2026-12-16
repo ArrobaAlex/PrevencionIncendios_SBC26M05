@@ -46,74 +46,12 @@ El material procede del taller de la asignatura y los enlaces llevan a equivalen
 
 ![Diagrama de definición de bloques (BDD) del nodo CIM41-M05](https://github.com/user-attachments/assets/f24460f6-7786-416f-996d-305080307a76)
 
-<p align="center"><b>bdd [Sistema] CIM41-M05 — definición de bloques</b></p>
-
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'fontFamily':'Times New Roman, Times, serif','fontSize':'16px','primaryColor':'#eef4fa','primaryBorderColor':'#5b7085','primaryTextColor':'#111111','lineColor':'#5b7085','edgeLabelBackground':'#ffffff','clusterBkg':'#ffffff','clusterBorder':'#b9c4d0','titleColor':'#111111'},'class':{'hideEmptyMembersBox':true,'rankSpacing':65,'nodeSpacing':35}}}%%
-classDiagram
-    direction TB
-
-    class Sistema["Sistema CIM41-M05"] { <<block>> }
-    class Nodo["Nodo de detección"] { <<block>> }
-    class ESP32["ESP32-WROOM-32<br>CPU · Wi-Fi · BLE"] { <<block>> }
-    class Sensor["Sensor<br>Temperatura, humedad, gases y llama"] { <<block>> }
-    class Actuador["Actuador<br>Luz y sonido"] { <<block>> }
-    class Firmware["Firmware CIM41-M05<br>v1.3.0 · ESP-IDF"] { <<block>> }
-    class DHT22["DHT-22<br>GPIO4"] { <<block>> }
-    class MQ135["MQ-135<br>GPIO34"] { <<block>> }
-    class Llama["Sensor de llama IR<br>GPIO27"] { <<block>> }
-    class LED["LED RGB<br>GPIO16 · 17 · 18"] { <<block>> }
-    class Zumbador["Zumbador<br>GPIO25"] { <<block>> }
-
-    Sistema *-- Nodo : 1..* (1 en prototipo)
-    Nodo *-- ESP32 : 1
-    Nodo *-- Sensor : 3
-    Nodo *-- Actuador : 2
-    Nodo *-- Firmware : 1
-    Sensor <|-- DHT22
-    Sensor <|-- MQ135
-    Sensor <|-- Llama
-    Actuador <|-- LED
-    Actuador <|-- Zumbador
-```
 
 El sistema se compone de uno o más nodos de detección. El prototipo incluye uno, formado por un ESP32 con su firmware, tres sensores y dos actuadores.
 
 ### 5.2. Diagrama de bloques internos (IBD)
 
-<p align="center"><b>ibd [Sistema] CIM41-M05 — interfaces y flujos</b></p>
-
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'fontFamily':'Times New Roman, Times, serif','fontSize':'16px','primaryColor':'#eef4fa','primaryBorderColor':'#5b7085','primaryTextColor':'#111111','lineColor':'#5b7085','edgeLabelBackground':'#ffffff','clusterBkg':'#ffffff','clusterBorder':'#b9c4d0','titleColor':'#111111'},'flowchart':{'wrappingWidth':320}}}%%
-flowchart TB
-    subgraph nodo["Nodo CIM41-M05 (prototipo: 1 dispositivo)"]
-        dht("dht : DHT-22<br>Temperatura y humedad")
-        mq("mq : MQ-135<br>Gases y humo")
-        ir("ir : Sensor de llama IR<br>Fuego cercano")
-        uc("uc : ESP32-WROOM-32<br>Firmware v1.3.0<br>Índice de Angström y confianza C")
-        led("led : LED RGB<br>Color según el nivel")
-        bz("bz : Zumbador<br>Alarma acústica")
-    end
-    tb("«external»<br>ThingsBoard Cloud<br>Paneles · reglas · alarmas · OTA")
-    movil("«external»<br>Móvil · nRF Connect")
-    tg("«external»<br>Telegram · Bot API")
-    usuario("«external»<br>Usuario")
-
-    dht -->|"T y HR · GPIO4"| uc
-    mq -->|"Gas · GPIO34"| uc
-    ir -->|"Llama · GPIO27"| uc
-    uc -->|"GPIO16 · 17 · 18"| led
-    uc -->|"GPIO25"| bz
-    uc <-->|"MQTT: telemetría,<br>avisos y RPC<br>HTTPS: firmware OTA"| tb
-    uc <-.->|"Bluetooth LE:<br>configuración"| movil
-    tb -->|"Avisos de nivel"| tg
-    tg -->|"Mensajes"| usuario
-    tb <-->|"Panel web"| usuario
-    movil <-.->|"Parámetros"| usuario
-
-    classDef externo fill:#fff3d9,stroke:#8a7f66,color:#111111
-    class tb,movil,tg,usuario externo
-```
+![Diagrama de estados del nodo CIM41-M05](https://github.com/user-attachments/assets/b7bc4d7e-8f2f-4c89-88c4-b2615f492f67)
 
 Los sensores entregan sus lecturas al ESP32, que evalúa el riesgo y actúa sobre el LED y el zumbador. El nodo se conecta por Wi-Fi a ThingsBoard, y Telegram se integra a través de las reglas de ThingsBoard, no directamente con el ESP32. El Bluetooth solo se activa en el modo configuración.
 
@@ -210,10 +148,6 @@ En la implementación se utilizan los umbrales de 0,19 0,39 y 0,59 para evitar e
 T_n = \frac{T + 40}{120} \qquad H_n = \frac{H}{100} \qquad G_n = \frac{\mathrm{lectura} - \mathrm{baseline}}{4095 - \mathrm{baseline}}
 ```
 Los valores normalizados se limitan al intervalo comprendido entre 0 y 1. Esta normalización se utiliza únicamente para la representación de los datos en ThingsBoard y no interviene en la clasificación del nivel de alerta.
-
-### 5.6. Diagrama de estados
-
-![Diagrama de estados del nodo CIM41-M05](https://github.com/user-attachments/assets/b7bc4d7e-8f2f-4c89-88c4-b2615f492f67)
 
 ## 6. Diseño electrónico y conexiones
 
