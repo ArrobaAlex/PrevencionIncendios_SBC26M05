@@ -44,6 +44,8 @@ El material procede del taller de la asignatura y los enlaces llevan a equivalen
 
 ### 5.1. Diagrama de definición de bloques (BDD)
 
+![Diagrama de definición de bloques (BDD) del nodo CIM41-M05](https://github.com/user-attachments/assets/f24460f6-7786-416f-996d-305080307a76)
+
 <p align="center"><b>bdd [Sistema] CIM41-M05 — definición de bloques</b></p>
 
 ```mermaid
@@ -209,9 +211,15 @@ T_n = \frac{T + 40}{120} \qquad H_n = \frac{H}{100} \qquad G_n = \frac{\mathrm{l
 ```
 Los valores normalizados se limitan al intervalo comprendido entre 0 y 1. Esta normalización se utiliza únicamente para la representación de los datos en ThingsBoard y no interviene en la clasificación del nivel de alerta.
 
+### 5.6. Diagrama de estados
+
+![Diagrama de estados del nodo CIM41-M05](https://github.com/user-attachments/assets/b7bc4d7e-8f2f-4c89-88c4-b2615f492f67)
+
 ## 6. Diseño electrónico y conexiones
 
 ### 6.1. Circuito esquemático
+
+![Circuito esquemático del nodo en Cirkit Designer](https://github.com/user-attachments/assets/78cb7088-2fa9-4345-a32f-12e9a22c5667)
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'fontFamily':'Times New Roman, Times, serif','fontSize':'16px','primaryColor':'#eef4fa','primaryBorderColor':'#5b7085','primaryTextColor':'#111111','lineColor':'#5b7085','edgeLabelBackground':'#ffffff','clusterBkg':'#ffffff','clusterBorder':'#b9c4d0','titleColor':'#111111'},'flowchart':{'rankSpacing':130,'nodeSpacing':45}}}%%
