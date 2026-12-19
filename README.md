@@ -5,7 +5,7 @@ ETSI Sistemas Informáticos · Universidad Politécnica de Madrid
 
 ## 1. Grupo: SBC26M05
 
-**Espacio de trabajo:** [RELLENAR: SharePoint SBC26M05](https://RELLENAR)
+**Espacio de trabajo:** [SharePoint SBC26M05](https://upm365.sharepoint.com/:f:/s/SBC26M05/IgCU4eJh75SsRLqsHqopltaYAXavV_6Up1Hq3GNbmUQnRYs?e=hfLbri)
 
 | Miembro | Nombre y apellidos |
 | :--- | :--- |
