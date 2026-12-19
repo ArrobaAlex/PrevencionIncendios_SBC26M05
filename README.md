@@ -22,7 +22,7 @@ Desarrollar el prototipo de un nodo IoT que vigile de forma continua zonas con r
 
 | Proyecto final | Montaje en el entrenador |
 | :---: | :---: |
-| **RELLENAR:** foto del proyecto final | **RELLENAR:** foto del montaje |
+| ![Proyecto final CIM41-M05](https://github.com/user-attachments/assets/994b3ba0-9657-42b7-8928-ebe8a1d9ec0e) | ![Montaje en el entrenador](https://github.com/user-attachments/assets/4b455ffc-a509-4231-a2f9-bc04bfe57c36) |
 
 ## 4. Lista de componentes (Bill of Materials, BOM)
 
@@ -51,7 +51,7 @@ El sistema se compone de uno o más nodos de detección. El prototipo incluye un
 
 ### 5.2. Diagrama de bloques internos (IBD)
 
-![Diagrama de estados del nodo CIM41-M05](https://github.com/user-attachments/assets/b7bc4d7e-8f2f-4c89-88c4-b2615f492f67)
+![Diagrama de bloques internos (IBD) del nodo CIM41-M05](https://github.com/user-attachments/assets/1a912a9a-da82-4dd5-9562-bcdc9852a135)
 
 Los sensores entregan sus lecturas al ESP32, que evalúa el riesgo y actúa sobre el LED y el zumbador. El nodo se conecta por Wi-Fi a ThingsBoard, y Telegram se integra a través de las reglas de ThingsBoard, no directamente con el ESP32. El Bluetooth solo se activa en el modo configuración.
 
