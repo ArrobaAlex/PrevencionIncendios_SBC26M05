@@ -20,9 +20,11 @@ Desarrollar el prototipo de un nodo IoT que vigile de forma continua zonas con r
 
 ## 3. Foto del proyecto final
 
-| Proyecto final | Montaje en el entrenador |
-| :---: | :---: |
-| ![Proyecto final CIM41-M05](https://github.com/user-attachments/assets/994b3ba0-9657-42b7-8928-ebe8a1d9ec0e) | ![Montaje en el entrenador](https://github.com/user-attachments/assets/4b455ffc-a509-4231-a2f9-bc04bfe57c36) |
+| Proyecto final |
+| :---: |
+| ![Proyecto final CIM41-M05](https://github.com/user-attachments/assets/994b3ba0-9657-42b7-8928-ebe8a1d9ec0e) | 
+| Montaje en el entrenador |
+| ![Montaje en el entrenador](https://github.com/user-attachments/assets/4b455ffc-a509-4231-a2f9-bc04bfe57c36) |
 
 ## 4. Lista de componentes (Bill of Materials, BOM)
 
