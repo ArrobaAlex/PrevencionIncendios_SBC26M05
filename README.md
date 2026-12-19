@@ -63,7 +63,13 @@ Los sensores entregan sus lecturas al ESP32, que evalúa el riesgo y actúa sobr
 
 En cada ciclo, `main.c` lee los sensores, evalúa el riesgo, actualiza los actuadores, aplica la política de consumo y publica la telemetría. El nodo lee los sensores cada 5 s en nivel SEGURO y cada 2 s en los demás; si el sensor de llama se activa, una interrupción adelanta el ciclo. El diagrama muestra las dependencias principales: la mayoría de los módulos consulta además `configuracion.c`.
 
-### 5.4. Parámetros técnicos del firmware
+### 5.4. Diagrama de estados
+
+![Diagrama de estados NodoAlertaIncendios](https://github.com/user-attachments/assets/4f83affd-789d-4d7a-adf4-824dc722af4f)
+
+Al arrancar, el nodo inicializa el sistema y abre una ventana de 3 segundos para entrar en configuración BLE. Si no, se conecta y calibra el sensor de gas. En `Operacion`, gestiona en paralelo el nivel de alerta (cuatro estados, de `SEGURO` a `FUEGO_CONFIRMADO`, según el índice `C`) y la conectividad (`SinConexion`, `Conectado` y `ActualizandoOTA`). Al finalizar la configuración BLE o una OTA correcta, el dispositivo se reincia.
+
+### 5.5. Parámetros técnicos del firmware
 
 | Parámetro | Valor configurado | Referencia |
 | :--- | :--- | :--- |
@@ -82,7 +88,7 @@ En cada ciclo, `main.c` lee los sensores, evalúa el riesgo, actualiza los actua
 | MQTT | `eu.thingsboard.cloud`, QoS 1, *keepalive* de 60 s | [config.h](main/config.h), [thingsboard.c](main/thingsboard.c) |
 | Particiones OTA | `ota_0`, `ota_1` (1920 KiB cada una) | [partitions.csv](partitions.csv) |
 
-### 5.5. Algoritmo de detección
+### 5.6. Algoritmo de detección
 
 El nodo aplica las fórmulas del anteproyecto, implementadas en [riesgo.c](main/riesgo.c).
 
