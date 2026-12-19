@@ -65,7 +65,7 @@ En cada ciclo, `main.c` lee los sensores, evalúa el riesgo, actualiza los actua
 
 | Parámetro | Valor configurado | Referencia |
 | :--- | :--- | :--- |
-| ESP-IDF | **RELLENAR** (la muestra `idf.py --version`) | — |
+| ESP-IDF | 5.5.1 | — |
 | Firmware | `CIM41-M05`, versión 1.3.0 | [parametros.h](main/parametros.h) |
 | Frecuencia de la CPU | 40–160 MHz (DFS) | [energia.c](main/energia.c) |
 | Intervalo de muestreo | 5 s en SEGURO; 2 s en el resto | [config.h](main/config.h), [parametros.h](main/parametros.h) |
