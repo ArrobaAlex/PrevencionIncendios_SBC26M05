@@ -57,32 +57,7 @@ Los sensores entregan sus lecturas al ESP32, que evalúa el riesgo y actúa sobr
 
 ### 5.3. Arquitectura lógica del firmware
 
-<p align="center"><b>Vista lógica del firmware CIM41-M05 — módulos</b></p>
-
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'fontFamily':'Times New Roman, Times, serif','fontSize':'16px','primaryColor':'#eef4fa','primaryBorderColor':'#5b7085','primaryTextColor':'#111111','lineColor':'#5b7085','edgeLabelBackground':'#ffffff','clusterBkg':'#ffffff','clusterBorder':'#b9c4d0','titleColor':'#111111'},'flowchart':{'nodeSpacing':18,'rankSpacing':60}}}%%
-flowchart TB
-    main("main/main.c<br>Arranque y ciclo principal")
-    ble("bluetooth.c<br>Configuración<br>por BLE")
-    ener("energia.c<br>DFS, light sleep<br>e intervalos")
-    sens("sensores.c<br>DHT-22, MQ-135<br>y llama")
-    riesgo("riesgo.c<br>Angström<br>e índice C")
-    act("actuadores.c<br>LED RGB<br>y zumbador")
-    tb("thingsboard.c<br>MQTT, telemetría<br>y RPC")
-    wifi("wifi.c<br>Conexión y<br>modem sleep")
-    conf("configuracion.c<br>config.h + cambios en NVS")
-    hw("hardware.h<br>Pines y canal ADC")
-    avis("avisos.c<br>Cuándo avisar")
-    ota("ota.c<br>Descarga y verificación")
-
-    main --> ble & ener & sens & riesgo & act & tb & wifi
-    ble --> conf
-    ener --> conf
-    sens --> hw
-    act --> hw
-    tb --> avis
-    tb --> ota
-```
+![Vista lógica del firmware CIM41-M05 — módulos](https://github.com/user-attachments/assets/5e8da3e6-a6a1-4e2a-9930-e6b168e468dc)
 
 En cada ciclo, `main.c` lee los sensores, evalúa el riesgo, actualiza los actuadores, aplica la política de consumo y publica la telemetría. El nodo lee los sensores cada 5 s en nivel SEGURO y cada 2 s en los demás; si el sensor de llama se activa, una interrupción adelanta el ciclo. El diagrama muestra las dependencias principales: la mayoría de los módulos consulta además `configuracion.c`.
 
@@ -155,35 +130,7 @@ Los valores normalizados se limitan al intervalo comprendido entre 0 y 1. Esta n
 
 ![Circuito esquemático del nodo en Cirkit Designer](https://github.com/user-attachments/assets/78cb7088-2fa9-4345-a32f-12e9a22c5667)
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'fontFamily':'Times New Roman, Times, serif','fontSize':'16px','primaryColor':'#eef4fa','primaryBorderColor':'#5b7085','primaryTextColor':'#111111','lineColor':'#5b7085','edgeLabelBackground':'#ffffff','clusterBkg':'#ffffff','clusterBorder':'#b9c4d0','titleColor':'#111111'},'flowchart':{'rankSpacing':130,'nodeSpacing':45}}}%%
-flowchart LR
-    dht["<b>DHT-22</b><br>VCC: 3V3 · GND"]
-    mq["<b>MQ-135</b><br>VCC: 5V · GND"]
-    ir["<b>Sensor de llama IR</b><br>VCC: 3V3 · GND"]
-    esp["<b>ESP32-WROOM-32</b><br><br>Alimentación:<br>3V3 · 5V (VIN) · GND<br><br>Botón BOOT:<br>GPIO0, en la placa"]
-    led["<b>LED RGB</b><br>Cátodo común: GND<br>Una resistencia por color"]
-    bz["<b>Zumbador activo</b><br>–: GND"]
-
-    dht ---|"DATA – GPIO4"| esp
-    mq ---|"AO – GPIO34"| esp
-    ir ---|"DO – GPIO27"| esp
-    esp ---|"GPIO16 – R"| led
-    esp ---|"GPIO17 – G"| led
-    esp ---|"GPIO18 – B"| led
-    esp ---|"GPIO25 – +"| bz
-
-    style esp fill:#2f4358,stroke:#1d2b3a,color:#ffffff
-    linkStyle 0 stroke:#16808a,stroke-width:3px
-    linkStyle 1 stroke:#d35400,stroke-width:3px
-    linkStyle 2 stroke:#7d3c98,stroke-width:3px
-    linkStyle 3 stroke:#d62828,stroke-width:3px
-    linkStyle 4 stroke:#2a9d3c,stroke-width:3px
-    linkStyle 5 stroke:#1d5fd1,stroke-width:3px
-    linkStyle 6 stroke:#8a6238,stroke-width:3px
-```
-
-**Herramienta:** Mermaid
+**Herramienta:** Cirkit Designer IDE
 
 El circuito combina un sensor digital de un hilo, uno analógico y uno digital con interrupción. El LED RGB y el zumbador se encienden con la salida a nivel alto. El MQ-135 usa el ADC1 porque el ADC2 no está disponible con la Wi-Fi activa.
 
