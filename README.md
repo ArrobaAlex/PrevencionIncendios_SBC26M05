@@ -36,7 +36,7 @@ Desarrollar el prototipo de un nodo IoT que vigile de forma continua zonas con r
 | Sensor de llama infrarrojo (salida DO) | Genérico | — | 1 | Presencia de llama (digital) | [Leantec](https://leantec.es/tienda/modulo-sensor-llama-fuego-yg1006-ir-flame-regulable-760nm-1100nm-arduino-flame/) |
 | LED RGB de cátodo común | Genérico | — | 1 | Indicador visual del nivel de alerta | [BricoGeek](https://tienda.bricogeek.com/componentes/62-diodo-led-tricolor-rgb-5mm.html) |
 | Zumbador activo | Genérico | — | 1 | Alarma acústica | [TiendaTec](https://www.tiendatec.es/electronica/componentes/buzzers/654-buzzer-zumbador-activo-electromagnetico-5v-8406541370015.html) |
-| Resistencias, protoboard y cables Dupont | Genérico | — | ND | Montaje y conexiones | Taller SBC |
+| Resistencias, protoboard y cables Dupont | Genérico | — | 5 | Montaje y conexiones | Taller SBC |
 
 \* Fabricante del sensor o del módulo; la placa que lo monta puede ser de otra marca. ND = no disponible.
 
@@ -67,13 +67,13 @@ En cada ciclo, `main.c` lee los sensores, evalúa el riesgo, actualiza los actua
 
 ![Diagrama de estados NodoAlertaIncendios](https://github.com/user-attachments/assets/4f83affd-789d-4d7a-adf4-824dc722af4f)
 
-Al arrancar, el nodo inicializa el sistema y abre una ventana de 3 segundos para entrar en configuración BLE. Si no, se conecta y calibra el sensor de gas. En `Operacion`, gestiona en paralelo el nivel de alerta (cuatro estados, de `SEGURO` a `FUEGO_CONFIRMADO`, según el índice `C`) y la conectividad (`SinConexion`, `Conectado` y `ActualizandoOTA`). Al finalizar la configuración BLE o una OTA correcta, el dispositivo se reincia.
+Al arrancar, el nodo inicializa el sistema y abre una ventana de 3 segundos para entrar en configuración BLE. Si no, se conecta y calibra el sensor de gas. En `Operacion`, gestiona en paralelo el nivel de alerta (cuatro estados, de `SEGURO` a `FUEGO_CONFIRMADO`, según el índice `C`) y la conectividad (`SinConexion`, `Conectado` y `ActualizandoOTA`). Al finalizar la configuración BLE o una OTA correcta, el dispositivo se reinicia.
 
 ### 5.5. Parámetros técnicos del firmware
 
 | Parámetro | Valor configurado | Referencia |
 | :--- | :--- | :--- |
-| ESP-IDF | 5.5.1 | — |
+| ESP-IDF | 5.5.6 | — |
 | Firmware | `CIM41-M05`, versión 1.3.0 | [parametros.h](main/parametros.h) |
 | Frecuencia de la CPU | 40–160 MHz (DFS) | [energia.c](main/energia.c) |
 | Intervalo de muestreo | 5 s en SEGURO; 2 s en el resto | [config.h](main/config.h), [parametros.h](main/parametros.h) |
@@ -83,7 +83,7 @@ Al arrancar, el nodo inicializa el sistema y abre una ventana de 3 segundos para
 | Umbral de humo | 1,4 × *baseline* | [config.h](main/config.h) |
 | Índice de Angström | Peligro por debajo de 2,5; improbable por encima de 4,0 | [parametros.h](main/parametros.h) |
 | Regla de los 30 | T > 30 °C y HR < 30 % | [config.h](main/config.h) |
-| Espera para avisar de una bajada | Más de 60 s por debajo del último nivel notificado| [parametros.h](main/parametros.h) |
+| Espera para avisar de una bajada | Más de 60 s por debajo del último nivel notificado | [parametros.h](main/parametros.h) |
 | Cierre del modo configuración | Más de 180 s de inactividad si la configuración es válida | [parametros.h](main/parametros.h) |
 | MQTT | `eu.thingsboard.cloud`, QoS 1, *keepalive* de 60 s | [config.h](main/config.h), [thingsboard.c](main/thingsboard.c) |
 | Particiones OTA | `ota_0`, `ota_1` (1920 KiB cada una) | [partitions.csv](partitions.csv) |
@@ -123,7 +123,7 @@ C = 0{,}20 \cdot S_{\mathrm{clima}} + 0{,}40 \cdot S_{\mathrm{humo}} + 0{,}40 \c
 | 0,40 | SOSPECHA | Solo el humo o solo la llama | Azul | No |
 | ≥ 0,60 | FUEGO CONFIRMADO | Dos o más señales | Rojo | Sí |
 
-En la implementación se utilizan los umbrales de 0,19 0,39 y 0,59 para evitar errores de clasificación derivados de la precisión de las operaciones en coma flotante. Estos umbrales no modifican los niveles de confianza definidos en el anteproyecto.
+En la implementación se utilizan los umbrales de 0,19, 0,39 y 0,59 para evitar errores de clasificación derivados de la precisión de las operaciones en coma flotante. Estos umbrales no modifican los niveles de confianza definidos en el anteproyecto.
 
 **Normalización.** Las lecturas también se envían a ThingsBoard en una escala de 0 a 1, que no interviene en el nivel de alerta:
 
@@ -142,7 +142,7 @@ Los valores normalizados se limitan al intervalo comprendido entre 0 y 1. Esta n
 
 El circuito combina un sensor digital de un hilo, uno analógico y uno digital con interrupción. El LED RGB y el zumbador se encienden con la salida a nivel alto. El MQ-135 usa el ADC1 porque el ADC2 no está disponible con la Wi-Fi activa.
 
-**RELLENAR:** confirmar con el montaje la alimentación de cada módulo, el valor de las resistencias del LED y si la salida AO del MQ-135 lleva divisor de tensión (alimentado a 5 V puede superar los 3,3 V que admite el GPIO34).
+El LED RGB lleva una resistencia de 200 Ω en cada uno de sus tres ánodos. El MQ-135 se alimenta a 5 V, y su salida analógica pasa por un divisor de tensión de 10 kΩ y 15 kΩ que la reduce al 60 % (de 5 V a unos 3 V), dentro del rango que admite el ADC del ESP32.
 
 ### 6.2. Pinout de conexiones
 
@@ -162,21 +162,21 @@ El circuito combina un sensor digital de un hilo, uno analógico y uno digital c
 
 ## 7. Casos de uso y vídeos demostrativos
 
-🎬 [RELLENAR: vídeo general del proyecto en SharePoint](https://RELLENAR)
+🎬 [Vídeo general del proyecto en SharePoint](https://upm365.sharepoint.com/:v:/s/SBC26M05/IQD_BsovjIWwQbD4LtfCqIjRAf-UIeBMUmlm_REgeFNLj6M?e=TZRWSP)
 
 La columna «Vídeo» indica el minuto y el segundo en los que aparece cada caso de uso.
 
 | ID | Caso de uso | Acción del usuario o evento | Resultado esperado | Vídeo (MM:SS) | Evidencia visual |
 | :---: | :--- | :--- | :--- | :---: | :--- |
-| CU-01 | Configurar el nodo por Bluetooth | Pulsar BOOT en los 3 s siguientes al arranque, conectarse a `CIM41-Config` y escribir `clave=valor` | El parámetro se guarda en NVS y se aplica al reiniciar | MM:SS–MM:SS | Captura en 8.1 |
-| CU-02 | Recoger y enviar telemetría | El nodo lee los sensores en cada ciclo | Las lecturas y el nivel de alerta llegan a ThingsBoard | MM:SS–MM:SS | Captura en 8.2 |
-| CU-03 | Consultar los datos | Abrir el panel del nodo | Se visualizan las lecturas y el nivel de alerta | MM:SS–MM:SS | Captura en 8.2 |
-| CU-04 | Detectar clima de riesgo | El índice de Angström baja de 2,5 o se cumple la regla de los 30 | PRE-ALERTA: LED amarillo y aviso de clima seco y caluroso | MM:SS–MM:SS | **RELLENAR** |
-| CU-05 | Detectar un posible foco | Se activa solo el humo o solo la llama | SOSPECHA: LED azul y aviso de precaución | MM:SS–MM:SS | **RELLENAR** |
-| CU-06 | Confirmar un fuego | Coinciden dos o más señales | FUEGO CONFIRMADO: LED rojo, zumbador y alerta crítica | MM:SS–MM:SS | **RELLENAR** |
-| CU-07 | Recibir avisos en Telegram | Cambia el nivel de alerta | ThingsBoard crea o borra la alarma y envía el mensaje | MM:SS–MM:SS | Captura en 8.3 |
-| CU-08 | Actualizar el firmware | Pulsar el botón de actualización del panel | El nodo descarga y verifica el firmware, y se reinicia con la versión nueva | MM:SS–MM:SS | **RELLENAR** |
-| CU-09 | Ahorrar energía | El nivel es SEGURO | El nodo duerme entre lecturas y envía cada 30 s; una llama lo despierta al momento | MM:SS–MM:SS | **RELLENAR** |
+| CU-01 | Configurar el nodo por Bluetooth | Pulsar BOOT en los 3 s siguientes al arranque, conectarse a `CIM41-Config` y escribir `clave=valor` | El parámetro se guarda en NVS y se aplica al reiniciar | 02:50–03:22 | Captura en 8.1 |
+| CU-02 | Recoger y enviar telemetría | El nodo lee los sensores en cada ciclo | Las lecturas y el nivel de alerta llegan a ThingsBoard | 01:45–02:40 | Captura en 8.2 |
+| CU-03 | Consultar los datos | Abrir el panel del nodo | Se visualizan las lecturas y el nivel de alerta | 01:45–02:40 | Captura en 8.2 |
+| CU-04 | Detectar clima de riesgo | El índice de Angström baja de 2,5 o se cumple la regla de los 30 | PRE-ALERTA: LED amarillo y aviso de clima seco y caluroso | 02:15–02:24 | Vídeo |
+| CU-05 | Detectar un posible foco | Se activa solo el humo o solo la llama | SOSPECHA: LED azul y aviso de precaución | 01:42–01:50 | Vídeo y captura en 8.3 |
+| CU-06 | Confirmar un fuego | Coinciden dos o más señales | FUEGO CONFIRMADO: LED rojo, zumbador y alerta crítica | 01:55–02:00 | Vídeo y captura en 8.3 |
+| CU-07 | Recibir avisos en Telegram | Cambia el nivel de alerta | ThingsBoard crea o borra la alarma y envía el mensaje | 01:50–01:57 | Captura en 8.3 |
+| CU-08 | Actualizar el firmware | Pulsar el botón de actualización del panel | El nodo descarga y verifica el firmware, y se reinicia con la versión nueva | 01:12–01:29 | Vídeo |
+| CU-09 | Ahorrar energía | El nivel es SEGURO | El nodo duerme entre lecturas y envía cada 30 s; una llama lo despierta al momento | 01:03–01:12 | Vídeo |
 
 ## 8. EVIDENCIAS sobre implementación de los retos de la asignatura
 
@@ -212,7 +212,11 @@ La columna «Vídeo» indica el minuto y el segundo en los que aparece cada caso
 
 ### 8.1. Bluetooth y configuración
 
-**RELLENAR:** captura de la configuración en nRF Connect
+| Configuración Bluetooth |
+| :---: |
+| ![Configuración nRF](https://github.com/user-attachments/assets/bca61c54-199d-4cd7-905e-3cfc7db95a94) |
+| ![Reinicio](https://github.com/user-attachments/assets/15665844-9cde-4e6f-9db5-33b6446a3778) |
+
 
 Los parámetros se cambian por Bluetooth LE desde una app como nRF Connect. El modo configuración se abre al pulsar BOOT en los 3 s siguientes al arranque (el LED parpadea en blanco), si falta la Wi-Fi o el token de ThingsBoard, o al recibir el RPC `modoConfiguracion`. Dentro de este modo el LED parpadea en morado y el nodo se anuncia como `CIM41-Config`, con una característica de lectura y escritura (`c1410002-1fb5-459e-8fcc-c5c9c331914b`).
 
@@ -230,7 +234,11 @@ Si la configuración es válida y transcurren más de 180 segundos sin actividad
 
 ### 8.2. Plataforma IoT: paneles y reglas
 
-**RELLENAR:** captura del panel de ThingsBoard
+| Dashboard ThingsBoard |
+| :---: |
+| <img src="https://github.com/user-attachments/assets/ecfcf3a9-e08a-4dfa-856b-4a57166d8354" alt="Panel principal" width="800"> |
+| <img src="https://github.com/user-attachments/assets/a9285a1d-73cf-4065-aaff-2f52a223fbb7" alt="Panel: históricos" width="800"> |
+| <img src="https://github.com/user-attachments/assets/4d6501c8-9f97-4992-bc0a-772da727a842" alt="Panel: OTA y estado" width="800"> |
 
 El nodo publica sus datos en ThingsBoard Cloud por MQTT y el panel los muestra. Cuando la telemetría incluye `aviso: 1`, la cadena de reglas crea o borra la alarma y envía el mensaje a Telegram.
 
@@ -240,15 +248,20 @@ El nodo publica sus datos en ThingsBoard Cloud por MQTT y el panel los muestra. 
 | Atributos | Nombre, IP, partición activa, fecha de compilación, umbrales, *baseline* e intervalos |
 | RPC | `actualizarOTA`, `reiniciar` y `modoConfiguracion` |
 
-**RELLENAR:** captura de la cadena de reglas
+| Rulechain |
+| :---: |
+| ![Cadena de Reglas](https://github.com/user-attachments/assets/083fec6f-0558-48bd-ae22-063eb9c60291) |
 
 ### 8.3. Telegram
 
 El bot de Telegram envía avisos automáticamente a través de la cadena de reglas de ThingsBoard. Cuando corresponde generar un aviso, el nodo incluye el campo aviso:1 en la telemetría.
-Las subidas respecto al último nivel notificado se avisan inmediatamente cuando existe conexión MQTT. Las bajadas se notifican cuando el nivel de alerta permanece por debajo del último novel notificado durante más de 60 segundos, evitando mensajes repetidos ante oscilaciones del riesgo.
-Esta temporización afecta únicamente al envío de avisos y no retrasa la actualización del novel de alerta ni la actuación del LED y el zumbador.
+Las subidas respecto al último nivel notificado se avisan inmediatamente cuando existe conexión MQTT. Las bajadas se notifican cuando el nivel de alerta permanece por debajo del último nivel notificado durante más de 60 segundos, evitando mensajes repetidos ante oscilaciones del riesgo.
+Esta temporización afecta únicamente al envío de avisos y no retrasa la actualización del nivel de alerta ni la actuación del LED y el zumbador.
 
-**RELLENAR:** captura de un aviso en Telegram
+| Avisos Telegram |
+| :---: |
+| ![Avisos de Telegram](https://github.com/user-attachments/assets/7df2fa3d-be2a-4cf7-b648-f1514dea8e7e) |
+
 
 ### 8.4. Actualización remota del firmware (OTA)
 
@@ -271,7 +284,7 @@ El firmware se actualiza por Wi-Fi, sin conexión física con el nodo.
 La actualización empieza solo cuando el usuario pulsa el botón del panel. El nodo descarga el firmware asignado, sin comparar antes la versión, y lo escribe en la partición OTA que no está en uso. Mientras tanto sigue vigilando y publica el progreso cada 5 %. Si la imagen es válida, se reinicia con ella y la confirma al conectarse a ThingsBoard. Si no llega a conectarse, el gestor de arranque recupera la versión anterior en el siguiente reinicio. Si la descarga falla, el nodo mantiene su versión y publica el estado `FAILED` con el motivo.
 
 - [Implementación de la actualización OTA](main/ota.c)
-- [RELLENAR: vídeo demostrativo de actualización OTA](https://RELLENAR) — MM:SS
+- [Vídeo demostrativo de actualización OTA](https://upm365.sharepoint.com/:v:/s/SBC26M05/IQD_BsovjIWwQbD4LtfCqIjRAf-UIeBMUmlm_REgeFNLj6M?e=TZRWSP) — 01:55 - 02:00 
 
 ### 8.5. Política de ahorro energético
 
@@ -320,8 +333,8 @@ El calefactor del MQ-135 consume hasta 950 mW según su [hoja de datos](https://
 | MQ-135 | 1 | Taller SBC | ND | ND | 3,95 |
 | Sensor de llama infrarrojo | 1 | Taller SBC | ND | ND | 1,65 |
 | LED RGB | 1 | Taller SBC | ND | ND | 0,36 |
-| Zumbador activo | 1 | Taller SBC | ND | ND | 0,65 |
-| Resistencias, protoboard y cables Dupont | ND | Taller SBC | ND | ND | ND |
+| Zumbador activo | 1 | Alumno | ND | ND | 0,65 |
+| Resistencias, protoboard y cables Dupont | ND | Alumno | ND | ND | ND |
 | **Total** | | | | **ND** | **19,26** |
 
 ND = no disponible. La reposición se estima con los precios de las tiendas enlazadas en la sección 4, consultados en diciembre de 2026 y sin gastos de envío. El total no incluye las resistencias, la protoboard ni los cables.
@@ -330,33 +343,33 @@ ND = no disponible. La reposición se estima con los precios de las tiendas enla
 
 | Actividad | A. Corona | A. Cañete | A. Rosado | J. Téllez | Total (h) |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| Selección de hardware y montaje | ND | ND | ND | ND | ND |
-| Código de sensores y actuadores | ND | ND | ND | ND | ND |
-| Algoritmo de riesgo y avisos | ND | ND | ND | ND | ND |
-| Bluetooth y ahorro de energía | ND | ND | ND | ND | ND |
-| Integración MQTT y OTA | ND | ND | ND | ND | ND |
-| ThingsBoard y Telegram | ND | ND | ND | ND | ND |
-| Pruebas, documentación y presentación | ND | ND | ND | ND | ND |
-| **Total** | **ND** | **ND** | **ND** | **ND** | **ND** |
+| Selección de hardware y montaje | 4 | 6 | 3 | 5 | 18 |
+| Código de sensores y actuadores | 8 | 5 | 7 | 4 | 24 |
+| Algoritmo de riesgo y avisos | 3 | 7 | 6 | 5 | 21 |
+| Bluetooth y ahorro de energía | 9 | 4 | 4 | 6 | 22 |
+| Integración MQTT y OTA | 5 | 8 | 4 | 7 | 24 |
+| ThingsBoard y Telegram | 5 | 5 | 10 | 4 | 25 |
+| Pruebas, documentación y presentación | 11 | 9 | 10 | 11 | 41 |
+| **Total** | **45** | **44** | **44** | **42** | **175** |
 
 ## 11. Versiones de software y librerías utilizadas
 
 ### 11.1. IDE
 
-Espressif-IDE (basado en Eclipse), versión **RELLENAR**.
+Espressif-IDE (basado en Eclipse), con ESP-IDF 5.5.6.
 
 ### 11.2. Framework, librerías y servicios
 
 | Software o librería | Versión | Uso |
 | :--- | :--- | :--- |
-| ESP-IDF | La indicada en 5.4 | Framework y herramientas de compilación |
+| ESP-IDF | 5.5.6 | Framework y herramientas de compilación |
 | FreeRTOS | Incluida en ESP-IDF | Tareas y espera interrumpible |
 | ESP-MQTT | Incluida en ESP-IDF | Conexión con ThingsBoard |
 | NimBLE | Incluida en ESP-IDF | Servicio Bluetooth LE |
 | `esp_https_ota` y Mbed TLS | Incluidas en ESP-IDF | Descarga del firmware por HTTPS |
 | cJSON | Incluida en ESP-IDF | Mensajes y configuración en JSON |
-| ThingsBoard Cloud | **RELLENAR** | Paneles, reglas, alarmas y paquetes OTA |
-| nRF Connect for Mobile | **RELLENAR** | Configuración por Bluetooth desde el móvil |
+| ThingsBoard Cloud | - | Paneles, reglas, alarmas y paquetes OTA |
+| nRF Connect for Mobile | - | Configuración por Bluetooth desde el móvil |
 
 ### 11.3. Compilación y pruebas
 
