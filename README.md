@@ -36,7 +36,8 @@ Desarrollar el prototipo de un nodo IoT que vigile de forma continua zonas con r
 | Sensor de llama infrarrojo (salida DO) | Genérico | — | 1 | Presencia de llama (digital) | [Leantec](https://leantec.es/tienda/modulo-sensor-llama-fuego-yg1006-ir-flame-regulable-760nm-1100nm-arduino-flame/) |
 | LED RGB de cátodo común | Genérico | — | 1 | Indicador visual del nivel de alerta | [BricoGeek](https://tienda.bricogeek.com/componentes/62-diodo-led-tricolor-rgb-5mm.html) |
 | Zumbador activo | Genérico | — | 1 | Alarma acústica | [TiendaTec](https://www.tiendatec.es/electronica/componentes/buzzers/654-buzzer-zumbador-activo-electromagnetico-5v-8406541370015.html) |
-| Resistencias, protoboard y cables Dupont | Genérico | — | 5 | Montaje y conexiones | Taller SBC |
+| Resistencias | Genérico | — | 5 | Montaje y conexiones | Alumno |
+| Protoboard | Génerico | - | 2 | Montaje y conexiones | Taller SBC |
 
 \* Fabricante del sensor o del módulo; la placa que lo monta puede ser de otra marca. ND = no disponible.
 
@@ -201,7 +202,7 @@ La columna «Vídeo» indica el minuto y el segundo en los que aparece cada caso
 | Funcionalidad | Implementación documentada | Evidencia |
 | :--- | :--- | :--- |
 | Sensores | [DHT-22](main/sensores.c#L48-L75), [MQ-135](main/sensores.c#L79-L86), [calibración](main/sensores.c#L128-L145), [llama](main/sensores.c#L90-L104) | [Pines](main/hardware.h), CU-02 |
-| Evaluación del riesgo | [Angström, señales e índice C](main/riesgo.c#L55-L78) | [Pruebas](tests/test_logica.c), CU-04 a CU-06 |
+| Evaluación del riesgo | [Angström, señales e índice C](main/riesgo.c#L55-L78) | CU-04 a CU-06 |
 | Actuadores | [LED RGB y zumbador](main/actuadores.c#L19-L27) | CU-04 a CU-06 |
 | IoT | [Cliente MQTT](main/thingsboard.c#L146-L156), [telemetría](main/thingsboard.c#L174-L211), [atributos](main/thingsboard.c#L33-L48), [RPC](main/thingsboard.c#L50-L82) | CU-02, CU-03 |
 | Paneles y reglas | Configuración externa en ThingsBoard; exportaciones JSON no aportadas | CU-03, CU-07 |
@@ -346,9 +347,9 @@ ND = no disponible. La reposición se estima con los precios de las tiendas enla
 | Selección de hardware y montaje | 4 | 6 | 3 | 5 | 18 |
 | Código de sensores y actuadores | 8 | 5 | 7 | 4 | 24 |
 | Algoritmo de riesgo y avisos | 3 | 7 | 6 | 5 | 21 |
-| Bluetooth y ahorro de energía | 9 | 4 | 4 | 6 | 22 |
+| Bluetooth y ahorro de energía | 9 | 4 | 4 | 6 | 23 |
 | Integración MQTT y OTA | 5 | 8 | 4 | 7 | 24 |
-| ThingsBoard y Telegram | 5 | 5 | 10 | 4 | 25 |
+| ThingsBoard y Telegram | 5 | 5 | 10 | 4 | 24 |
 | Pruebas, documentación y presentación | 11 | 9 | 10 | 11 | 41 |
 | **Total** | **45** | **44** | **44** | **42** | **175** |
 
@@ -379,5 +380,4 @@ Antes de compilar, se ponen la Wi-Fi y el token de ThingsBoard en [config.h](mai
 idf.py set-target esp32
 idf.py build
 idf.py -p PUERTO flash monitor
-sh tests/run.sh    # lógica de riesgo y avisos, sin necesidad de placa
 ```
