@@ -163,7 +163,7 @@ El LED RGB lleva una resistencia de 200 Ω en cada uno de sus tres ánodos. El M
 
 ## 7. Casos de uso y vídeos demostrativos
 
-🎬 [Vídeo general del proyecto en SharePoint](https://upm365.sharepoint.com/:v:/s/SBC26M05/IQD_BsovjIWwQbD4LtfCqIjRAf-UIeBMUmlm_REgeFNLj6M?e=TZRWSP)
+🎬 [Vídeo general del proyecto en SharePoint](https://upm365.sharepoint.com/:v:/s/SBC26M05/IQDLaoovSnljQpyx9UbE5lGyARSdgwfyEHlLAM655pCtdlg?e=2fy5ud&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D)
 
 La columna «Vídeo» indica el minuto y el segundo en los que aparece cada caso de uso.
 
@@ -285,7 +285,7 @@ El firmware se actualiza por Wi-Fi, sin conexión física con el nodo.
 La actualización empieza solo cuando el usuario pulsa el botón del panel. El nodo descarga el firmware asignado, sin comparar antes la versión, y lo escribe en la partición OTA que no está en uso. Mientras tanto sigue vigilando y publica el progreso cada 5 %. Si la imagen es válida, se reinicia con ella y la confirma al conectarse a ThingsBoard. Si no llega a conectarse, el gestor de arranque recupera la versión anterior en el siguiente reinicio. Si la descarga falla, el nodo mantiene su versión y publica el estado `FAILED` con el motivo.
 
 - [Implementación de la actualización OTA](main/ota.c)
-- [Vídeo demostrativo de actualización OTA](https://upm365.sharepoint.com/:v:/s/SBC26M05/IQD_BsovjIWwQbD4LtfCqIjRAf-UIeBMUmlm_REgeFNLj6M?e=TZRWSP) — 01:55 - 02:00 
+- [Vídeo demostrativo de actualización OTA](https://upm365.sharepoint.com/:v:/s/SBC26M05/IQDLaoovSnljQpyx9UbE5lGyARSdgwfyEHlLAM655pCtdlg?e=2fy5ud&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D) — 01:55 - 02:00 
 
 ### 8.5. Política de ahorro energético
 
